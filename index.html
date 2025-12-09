@@ -41,8 +41,6 @@
   .hero{ text-align:center; margin:18px 0 30px; }
   .hero h1{ font-weight:500; font-size:clamp(26px,4.2vw,36px); margin:10px 0 0; }
 
-
-
   /* MAIN PANEL */
   .panel{
     background:var(--sage);
@@ -103,7 +101,7 @@
   .container { margin-left:auto; margin-right:auto; }
 
   /* Title: center the block, not just the text */
-  .hero { display:grid; place-items:center; width:100%; }  /* full row, grid centers */
+  .hero { display:grid; place-items:center; width:100%; }
   .hero h1 { margin:0; justify-self:center; text-align:center; }
 
   /* Footer: same idea */
@@ -115,20 +113,19 @@
   .footer-note{ text-align:center; margin:18px 0 28px; font-size:14px; line-height:1.4; }
   .thanks{ display:block; color:var(--sage-900); font-weight:600; }
   .feedback{ display:block; color:var(--sage-900); }
-  /* footer link styling */
   .footer-note a{ color:var(--sage-900); text-decoration:underline; font-weight:400; }
 
   /* Big green arc (decorative) */
   .arc-bg{
-    position: fixed;             /* stays pinned to viewport */
+    position: fixed;
     left: 50%;
-    transform: translateX(-50%); /* center it */
-    bottom: -35vh;               /* how far it dips below the edge */
-    width: 130vw;                /* wider than screen so edges are hidden */
-    height: 60vh;                /* arc height */
-    border-radius: 50% 50% 0 0 / 100% 100% 0 0; /* top is a half-ellipse */
-    background: var(--pale);     /* your pale green */
-    z-index: -1;                 /* behind page content */
+    transform: translateX(-50%);
+    bottom: -35vh;
+    width: 130vw;
+    height: 60vh;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: var(--pale);
+    z-index: -1;
     pointer-events: none;
   }
 </style>
@@ -157,16 +154,12 @@
     <h1>An avatar to build your voice.</h1>
   </section>
 
-
-
   <!-- GREEN PANEL -->
   <section class="container panel" aria-label="Avatar and quick phrases">
     <!-- Left column: video + sentence area -->
     <div style="display: flex; flex-direction: column; gap: 12px;">
       <div class="frame">
-        <!-- re add the "src="your-video.mp4" part-->
         <video class="screen" id="screen-box" poster="poster.jpg" controls></video>
-        <!-- Or: <img class="screen" src="your-image.jpg" alt="Avatar"> -->
       </div>
 
       <div class="sentence-area">
@@ -206,20 +199,20 @@
 
   </section>
 
-  <!-- LOWER CONTENT removed to simplify UI -->
-
   <!-- FOOTER -->
-    <footer class="container footer-note">
-      <span class="thanks">Thanks for trying our tool!</span>
-      <span class="feedback"> <a href="#">Share your feedback</a> to help us improve.</span>
-    </footer>
+  <footer class="container footer-note">
+    <span class="thanks">Thanks for trying our tool!</span>
+    <span class="feedback"> <a href="#">Share your feedback</a> to help us improve.</span>
+  </footer>
 
-  <!-- Accessible live region + behavior for buttons -->
+  <!-- Accessible live region -->
   <div id="speech-status" class="visually-hidden" aria-live="polite"></div>
 
   <script>
     (function(){
-      // Speak the button label using the Web Speech API
+      /************************************************************
+       * Speech helper (existing behavior)
+       ************************************************************/
       const synth = window.speechSynthesis;
       const status = document.getElementById('speech-status');
 
@@ -238,99 +231,255 @@
         synth.speak(u);
       }
 
-      // Navigation state
-      let currentPage = 'home';
+      /************************************************************
+       * Hierarchical vocabTree (replaces folderContent)
+       ************************************************************/
+      const vocabTree = {
+        feelings: {
+          id: "feelings",
+          label: "Feelings",
+          // Focus on simple, high-value emotional words + a few “okay / not okay” style items
+          words: [
+            "Happy", "Sad", "Mad", "Tired", "Excited",
+            "Scared", "Worried", "Calm", "Okay", "Not okay",
+            "Bored", "Silly", "Hurt", "Proud", "Embarrassed"
+          ],
+          folders: {}
+        },
 
-      // Home screen buttons (4×4 grid)
-      const homeScreenButtons = [
-        { label: "I", isFolder: false },
-        { label: "Want", isFolder: false },
-        { label: "Help", isFolder: false },
-        { label: "More", isFolder: false },
-        { label: "Go", isFolder: false },
-        { label: "Stop", isFolder: false },
-        { label: "Look", isFolder: false },
-        { label: "Like", isFolder: false },
-        { label: "Yes", isFolder: false },
-        { label: "No", isFolder: false },
-        { label: "Feelings", isFolder: true },
-        { label: "People", isFolder: true },
-        { label: "Food", isFolder: true },
-        { label: "Play / Toys", isFolder: true },
-        { label: "Places", isFolder: true },
-        { label: "Actions", isFolder: true }
-      ];
+        people: {
+          id: "people",
+          label: "People",
+          // Keep core people + roles without mixing in place concepts
+          words: [
+            "Me", "You", "Mom", "Dad", "Brother", "Sister",
+            "Baby", "Friend", "Teacher", "Class",
+            "Doctor", "Nurse", "Therapist", "Helper"
+          ],
+          folders: {
+            family: {
+              id: "people_family",
+              label: "Family",
+              // More specific family words live here to avoid repeating them everywhere
+              words: [
+                "Mom", "Dad", "Brother", "Sister", "Baby",
+                "Grandma", "Grandpa", "Family"
+              ],
+              folders: {}
+            }
+          }
+        },
 
-      // Folder content (each has 15 vocabulary items so Back + 15 = 16 keys)
-      const folderContent = {
-        "Feelings": [
-          "Happy","Sad","Angry","Tired","Excited",
-          "Scared","Worried","Calm","Silly","Frustrated",
-          "Proud","Lonely","Confused","Hurt","Bored"
-        ],
-        "People": [
-          "Me","Mom","Dad","Brother","Sister",
-          "Baby","Friend","Teacher","Class","Nurse",
-          "Doctor","Therapist","Grandma","Grandpa","Pet"
-        ],
-        "Food": [
-          "Eat","Drink","Water","Milk","Juice",
-          "Snack","Breakfast","Lunch","Dinner","Fruit",
-          "Vegetable","Cookie","Pizza","Chips","Candy"
-        ],
-        "Play / Toys": [
-          "Play","Toy","Ball","Book","Music",
-          "Tablet","Game","TV","Phone","Blocks",
-          "Doll","Car","Puzzle","Swing","Slide"
-        ],
-        "Places": [
-          "Home","School","Outside","Bathroom","Kitchen",
-          "Bedroom","Classroom","Playground","Store","Restaurant",
-          "Car","Bus","Park","Doctor","Grandma house"
-        ],
-        "Actions": [
-          "Want","Need","Help","Go","Stop",
-          "Look","Come","Turn","Open","Close",
-          "Sit","Stand","Wait","Talk","Read"
-        ]
+        food: {
+          id: "food",
+          label: "Food",
+          // Avoid repeating “breakfast/lunch/dinner” here – put those in Meals subfolder
+          // Focus on high-frequency food concepts and descriptors
+          words: [
+            "Eat", "Food", "Snack", "Hungry", "Thirsty",
+            "Fruit", "Veggie", "Cookie", "Pizza", "Chips",
+            "Candy", "Yummy", "Yucky"
+          ],
+          folders: {
+            drinks: {
+              id: "food_drinks",
+              label: "Drinks",
+              words: [
+                "Drink", "Water", "Milk", "Juice", "Smoothie"
+              ],
+              folders: {}
+            },
+            meals: {
+              id: "food_meals",
+              label: "Meals",
+              words: [
+                "Breakfast", "Lunch", "Dinner", "Snack time", "Dessert"
+              ],
+              folders: {}
+            }
+          }
+        },
+
+        play: {
+          id: "play",
+          label: "Play / Toys",
+          // Mix of common play things + a couple of social play words
+          words: [
+            "Play", "Toy", "Game", "Book", "Music",
+            "TV", "Tablet", "Phone", "Blocks", "Doll",
+            "Car", "Puzzle", "My turn", "Your turn"
+          ],
+          folders: {
+            outdoor: {
+              id: "play_outdoor",
+              label: "Outdoor Play",
+              words: [
+                "Outside", "Swing", "Slide", "Ball", "Sandbox", "Bike"
+              ],
+              folders: {}
+            }
+          }
+        },
+
+        places: {
+          id: "places",
+          label: "Places",
+          // Keep “place” words here, no people roles
+          words: [
+            "Home", "School", "Outside", "Park", "Store",
+            "Restaurant", "Car", "Bus", "Doctor office", "Grandma house", "Backyard", "Playground", 
+          ],
+          folders: {
+            homePlaces: {
+              id: "places_home",
+              label: "Home Places",
+              words: [
+                "Bathroom", "Kitchen", "Bedroom", "Living room", "Yard"
+              ],
+              folders: {}
+            },
+            schoolPlaces: {
+              id: "places_school",
+              label: "School Places",
+              words: [
+                "Classroom", "Hallway", "Playground", "Cafeteria", "Bus stop"
+              ],
+              folders: {}
+            }
+          }
+        },
+
+        actions: {
+          id: "actions",
+          label: "Actions",
+          // Actions that complement your home-row core, focusing on “do” words
+          words: [
+            "Want", "Need", "Help", "Go", "Stop",
+            "Look", "Come", "Turn", "Open", "Close",
+            "Put", "Take", "Get", "Make", "Play"
+          ],
+          folders: {}
+        }
       };
 
-      // DOM elements
-      const keysContainer = document.getElementById('keys-container');
-      const sentenceField = document.getElementById('sentence-field');
-      const speakSentenceBtn = document.getElementById('speak-sentence');
-      const clearSentenceBtn = document.getElementById('clear-sentence');
-      const finderInput = document.getElementById('finder-input');
-      const finderSearchBtn = document.getElementById('finder-search');
-      const typeInput = document.getElementById('type-input');
-      const addSpeakBtn = document.getElementById('add-speak');
 
-      // --- Add word to sentence ---
+      /************************************************************
+       * Folder index + navigation stack
+       ************************************************************/
+      const folderIndex = {};
+      (function indexVocabTree(){
+        function indexNode(node){
+          if (!node || !node.id) return;
+          folderIndex[node.id] = node;
+          if (node.folders) {
+            Object.values(node.folders).forEach(child => indexNode(child));
+          }
+        }
+        Object.values(vocabTree).forEach(root => indexNode(root));
+      })();
+
+      // navStack keeps full history: home -> folder -> subfolder -> search...
+      let navStack = [];
+
+      function getCurrentView(){
+        return navStack[navStack.length - 1] || null;
+      }
+
+      /************************************************************
+       * Home screen buttons (keep existing, add folderId)
+       ************************************************************/
+      const homeScreenButtons = [
+        { label: "I",           type: "word" },
+        { label: "Want",        type: "word" },
+        { label: "Help",        type: "word" },
+        { label: "More",        type: "word" },
+        { label: "Go",          type: "word" },
+        { label: "Stop",        type: "word" },
+        { label: "Look",        type: "word" },
+        { label: "Like",        type: "word" },
+        { label: "Yes",         type: "word" },
+        { label: "No",          type: "word" },
+        { label: "Feelings",    type: "folder", folderId: "feelings" },
+        { label: "People",      type: "folder", folderId: "people" },
+        { label: "Food",        type: "folder", folderId: "food" },
+        { label: "Play / Toys", type: "folder", folderId: "play" },
+        { label: "Places",      type: "folder", folderId: "places" },
+        { label: "Actions",     type: "folder", folderId: "actions" }
+      ];
+
+      /************************************************************
+       * DOM references
+       ************************************************************/
+      const keysContainer   = document.getElementById('keys-container');
+      const sentenceField   = document.getElementById('sentence-field');
+      const speakSentenceBtn= document.getElementById('speak-sentence');
+      const clearSentenceBtn= document.getElementById('clear-sentence');
+      const finderInput     = document.getElementById('finder-input');
+      const finderSearchBtn = document.getElementById('finder-search');
+      const typeInput       = document.getElementById('type-input');
+      const addSpeakBtn     = document.getElementById('add-speak');
+
+      /************************************************************
+       * Sentence helpers (existing behavior)
+       ************************************************************/
       function addToSentence(word) {
         sentenceField.textContent += (sentenceField.textContent ? ' ' : '') + word;
       }
 
-      // --- Render home screen (4×4) ---
-      function renderHome() {
-        currentPage = 'home';
+      /************************************************************
+       * Generic button renderer
+       ************************************************************/
+      function clearKeysGrid(){
         keysContainer.innerHTML = '';
-        // ensure 4x4 grid
         keysContainer.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
-        homeScreenButtons.forEach(buttonConfig => {
+      }
+
+      function renderButtons(buttonConfigs, { showBack = false } = {}){
+        clearKeysGrid();
+
+        // Optional back button
+        if (showBack) {
+          const backBtn = document.createElement('button');
+          backBtn.className = 'key back';
+          backBtn.type = 'button';
+          backBtn.textContent = 'Back';
+          backBtn.addEventListener('click', goBack);
+          backBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              backBtn.click();
+            }
+          });
+          keysContainer.appendChild(backBtn);
+        }
+
+        // Main buttons
+        buttonConfigs.forEach(cfg => {
           const btn = document.createElement('button');
           btn.className = 'key';
-          if (buttonConfig.isFolder) {
+          btn.type = 'button';
+
+          if (cfg.type === 'folder') {
             btn.classList.add('folder');
           }
-          btn.textContent = buttonConfig.label;
-          btn.setAttribute('type', 'button');
+
+          // Optionally show folder hint in search results
+          if (cfg.metaFolderLabel) {
+            btn.innerHTML = `
+              <span>${cfg.label}</span>
+              <small style="font-size:11px; font-weight:400; opacity:0.75; margin-top:4px;">
+                ${cfg.metaFolderLabel}
+              </small>
+            `;
+          } else {
+            btn.textContent = cfg.label;
+          }
 
           btn.addEventListener('click', () => {
-            if (buttonConfig.isFolder) {
-              openFolder(buttonConfig.label);
-            } else {
-              addToSentence(buttonConfig.label);
-              speak(buttonConfig.label);
+            if (cfg.type === 'folder' && cfg.folderId) {
+              openFolderById(cfg.folderId);
+            } else if (cfg.type === 'word') {
+              handleWordSelection(cfg.label);
             }
           });
 
@@ -345,22 +494,129 @@
         });
       }
 
-      // --- Open folder page ---
-      function openFolder(folderName) {
-        currentPage = folderName;
-        keysContainer.innerHTML = '';
-        // enforce 4x4 layout for folder pages
-        keysContainer.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
-        const words = folderContent[folderName] || [];
+      function handleWordSelection(word){
+        addToSentence(word);
+        speak(word);
+        // hook for Gemini per-word if you ever want it:
+        // notifyGeminiOfSelection?.(word);
+      }
 
-        // Add Back button
+      /************************************************************
+       * Home render (public)
+       ************************************************************/
+      function renderHome(){
+        navStack = [{ type: 'home' }];
+        renderHomeInternal();
+      }
+
+      function renderHomeInternal(){
+        renderButtons(homeScreenButtons, { showBack: false });
+      }
+
+      /************************************************************
+       * Folder navigation
+       ************************************************************/
+      function openFolderById(folderId){
+        const node = folderIndex[folderId];
+        if (!node) {
+          console.warn('No folder node for', folderId);
+          return;
+        }
+        navStack.push({ type: 'folder', node });
+        renderFolderInternal(node);
+      }
+
+      function renderFolder(node){
+        const current = getCurrentView();
+        if (!current || current.type !== 'folder' || current.node !== node) {
+          navStack.push({ type: 'folder', node });
+        }
+        renderFolderInternal(node);
+      }
+
+      function renderFolderInternal(node){
+        const subfolderButtons = node.folders
+          ? Object.values(node.folders).map(child => ({
+              label: child.label,
+              type: 'folder',
+              folderId: child.id
+            }))
+          : [];
+
+        const wordButtons = (node.words || []).map(w => ({
+          label: w,
+          type: 'word'
+        }));
+
+        renderButtons([...subfolderButtons, ...wordButtons], { showBack: true });
+      }
+
+      function goBack(){
+        if (navStack.length <= 1) {
+          renderHome();
+          return;
+        }
+        navStack.pop();
+        const view = getCurrentView();
+
+        if (!view || view.type === 'home') {
+          renderHomeInternal();
+        } else if (view.type === 'folder') {
+          renderFolderInternal(view.node);
+        } else if (view.type === 'search') {
+          renderSearchResultsInternal(view);
+        }
+      }
+
+      /************************************************************
+       * Search across tree
+       ************************************************************/
+      function searchAllWords(query){
+        const q = query.trim().toLowerCase();
+        if (!q) return [];
+
+        const results = [];
+
+        function walk(node){
+          if (node.words && node.words.length) {
+            node.words.forEach(word => {
+              if (word.toLowerCase().includes(q)) {
+                results.push({ word, fromFolder: node.label });
+              }
+            });
+          }
+          if (node.folders) {
+            Object.values(node.folders).forEach(child => walk(child));
+          }
+        }
+
+        Object.values(vocabTree).forEach(root => walk(root));
+        return results;
+      }
+
+      function showSearchResults(query){
+        const previous = getCurrentView();
+        const results = searchAllWords(query || '');
+        const view = {
+          type: 'search',
+          query: query || '',
+          results,
+          previousType: previous ? previous.type : 'home'
+        };
+        navStack.push(view);
+        renderSearchResultsInternal(view);
+      }
+
+      function renderSearchResultsInternal(view){
+        const { query, results } = view;
+        clearKeysGrid();
+
+        // Back button uses navStack/goBack
         const backBtn = document.createElement('button');
         backBtn.className = 'key back';
-        backBtn.textContent = '← Back';
-        backBtn.setAttribute('type', 'button');
-        backBtn.addEventListener('click', () => {
-          renderHome();
-        });
+        backBtn.type = 'button';
+        backBtn.textContent = 'Back';
+        backBtn.addEventListener('click', goBack);
         backBtn.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -369,18 +625,47 @@
         });
         keysContainer.appendChild(backBtn);
 
-        // Add folder words
-        words.forEach(word => {
+        const trimmed = (query || '').trim();
+        if (!trimmed) {
+          const msg = document.createElement('div');
+          msg.className = 'key';
+          msg.textContent = 'Type a word and press Search.';
+          msg.style.opacity = '0.7';
+          keysContainer.appendChild(msg);
+          return;
+        }
+
+        if (!results || results.length === 0) {
+          const msg = document.createElement('div');
+          msg.className = 'key';
+          msg.textContent = 'No matches';
+          msg.style.opacity = '0.7';
+          keysContainer.appendChild(msg);
+          return;
+        }
+
+        const buttonConfigs = results.map(r => ({
+          label: r.word,
+          type: 'word',
+          metaFolderLabel: r.fromFolder
+        }));
+
+        buttonConfigs.forEach(cfg => {
           const btn = document.createElement('button');
           btn.className = 'key';
-          btn.textContent = word;
-          btn.setAttribute('type', 'button');
+          btn.type = 'button';
+          if (cfg.metaFolderLabel) {
+            btn.innerHTML = `
+              <span>${cfg.label}</span>
+              <small style="font-size:11px; font-weight:400; opacity:0.75; margin-top:4px;">
+                ${cfg.metaFolderLabel}
+              </small>
+            `;
+          } else {
+            btn.textContent = cfg.label;
+          }
 
-          btn.addEventListener('click', () => {
-            addToSentence(word);
-            speak(word);
-          });
-
+          btn.addEventListener('click', () => handleWordSelection(cfg.label));
           btn.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
@@ -392,75 +677,23 @@
         });
       }
 
-      // --- Render search results (flat) ---
-      function renderSearchResults(query) {
-        const q = (query || '').trim().toLowerCase();
-        keysContainer.innerHTML = '';
-        keysContainer.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
-
-        // Back button returns to previous page
-        const backBtn = document.createElement('button');
-        backBtn.className = 'key back';
-        backBtn.textContent = '← Back';
-        backBtn.setAttribute('type', 'button');
-        backBtn.addEventListener('click', () => {
-          if (currentPage === 'home') renderHome(); else openFolder(currentPage);
-        });
-        backBtn.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); backBtn.click(); }
-        });
-        keysContainer.appendChild(backBtn);
-
-        if (!q) {
-          // if empty query, show home (just return)
-          return;
-        }
-
-        // collect matches from home labels and folder words
-        const matches = [];
-        homeScreenButtons.forEach(b => {
-          if (b.label.toLowerCase().includes(q)) matches.push(b.label);
-        });
-        Object.keys(folderContent).forEach(folder => {
-          folderContent[folder].forEach(word => {
-            if (word.toLowerCase().includes(q)) matches.push(word);
-          });
-        });
-
-        if (matches.length === 0) {
-          const noKey = document.createElement('div');
-          noKey.className = 'key';
-          noKey.textContent = 'No matches';
-          noKey.setAttribute('role', 'note');
-          noKey.style.opacity = '0.6';
-          keysContainer.appendChild(noKey);
-          return;
-        }
-
-        matches.forEach(m => {
-          const btn = document.createElement('button');
-          btn.className = 'key';
-          btn.textContent = m;
-          btn.setAttribute('type', 'button');
-          btn.addEventListener('click', () => { addToSentence(m); speak(m); });
-          btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); } });
-          keysContainer.appendChild(btn);
-        });
-      }
-
-      // --- Finder wiring ---
+      /************************************************************
+       * Finder wiring
+       ************************************************************/
       finderSearchBtn.addEventListener('click', () => {
-        renderSearchResults(finderInput.value || '');
+        showSearchResults(finderInput.value || '');
       });
       finderInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          renderSearchResults(finderInput.value || '');
+          showSearchResults(finderInput.value || '');
         }
       });
 
-      // --- Type (Add & Speak) wiring ---
-      function handleAddSpeak() {
+      /************************************************************
+       * Type (Add & Speak) wiring
+       ************************************************************/
+      function handleAddSpeak(){
         const text = (typeInput.value || '').trim();
         if (!text) return;
         addToSentence(text);
@@ -468,10 +701,18 @@
         typeInput.value = '';
         typeInput.focus();
       }
-      addSpeakBtn.addEventListener('click', handleAddSpeak);
-      typeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddSpeak(); } });
 
-      // --- Speak full sentence ---
+      addSpeakBtn.addEventListener('click', handleAddSpeak);
+      typeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAddSpeak();
+        }
+      });
+
+      /************************************************************
+       * Speak full sentence + Gemini (existing logic)
+       ************************************************************/
       speakSentenceBtn.addEventListener('click', async () => {
         const text = sentenceField.textContent.trim();
         if (!text) return;
@@ -480,12 +721,10 @@
         sentenceField.textContent = "";
       });
 
-      // --- Clear sentence ---
       clearSentenceBtn.addEventListener('click', () => {
         sentenceField.textContent = '';
       });
 
-      // --- queryGemini: Send sentence to Gemini API ---
       async function queryGemini(sentence) {
         try {
           const res = await fetch("http://127.0.0.1:5000/api/gemini", {
@@ -498,7 +737,6 @@
           const reply = data.reply || "No response from Gemini.";
           console.log("Gemini reply:", reply);
 
-          // Speak the reply
           const synth = window.speechSynthesis;
           if (synth) {
             const utter = new SpeechSynthesisUtterance(reply);
@@ -508,7 +746,6 @@
             synth.speak(utter);
           }
 
-          // Display in frame
           const frame = document.querySelector(".frame");
           const screen = document.getElementById("screen-box");
           screen.style.display = "none";
@@ -541,14 +778,15 @@
         }
       }
 
-
-      // Initialize home screen
+      /************************************************************
+       * Initialize
+       ************************************************************/
       renderHome();
 
     })();
   </script>
 
-<div class="arc-bg" aria-hidden="true"></div>
+  <div class="arc-bg" aria-hidden="true"></div>
 
 </body>
 </html>
